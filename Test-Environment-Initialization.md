@@ -86,10 +86,39 @@ One of the simpliest ways to make _initialization handler_ more generic is to in
       }
     }  
 
-If one would like to make _initialization handler_ extremely generic and receive a variable number of arguments, he can declare the constructor in following manner:  
+If one would like to make _initialization handler_ extremely generic and receive a variable number of arguments, he can declare constructor in the following manner:  
 
     public SampleInitializationHandler(object[] arguments)  
 
 or like  
 
     public SampleInitializationHandler(params object[] arguments)  
+
+Note that most of Sitecore Switchers/Disablers satisfy the requirements for _initialization handlers_ and can easily be used with no additional efforts.  
+The one thing that can make _initialization handlers_ even more powerful is the ability to retrieve context of initialization. In order to do so the handler must implement Sitecore.LiveTesting.Initialization.IInitializationContextAware interface. Just after the handler instantiation the only method of the interface will be called with the object that represents current initialization context. Sitecore.LiveTesting.Initialization.TestInitializationContext is the type of context object when initialization is run for a test.  
+Even though there is not much practical sense in it, here is a small example of _initialization handler_ which concatenates all test method arguments and writes the result into the field of test fixture:  
+
+    using Sitecore.LiveTesting.Initialization;
+    using NUnit.Framework;
+
+    [TestFixture]
+    public class SampleTestWithInitialization : LiveTestWithInitialization
+    {
+      public string Field;
+
+      [InitializationHandler(typeof(SampleContextAwareInitializationHandler))]
+      [TestCase("a", 2, "c")]
+      public void TestMethod(string a, int b, string c)
+      {
+        Assert.AreEqual("a2c", this.Field);
+      }
+
+      private class SampleContextAwareInitializationHandler : IInitializationContextAware
+      {
+        public void SetInitializationContext(object context)
+        {
+          ((SampleTestWithInitialization)((TestInitializationContext)context).Instance).Field = string.Concat(((TestInitializationContext)context).Arguments);
+        }
+      }
+    }  
+
