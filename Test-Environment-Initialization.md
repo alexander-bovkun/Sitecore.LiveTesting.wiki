@@ -1,9 +1,9 @@
-# Overview
+# Overview  
 Quite often it happens that some of the tests share the same initialization routines. Most of the popular testing frameworks address this problem, but each in its own way. Sitecore.LiveTesting framework could have provided such common initialization routines for each of the popular frameworks, but since initialization is required in other scenarios apart from test execution, it was decided for Sitecore.LiveTesting to implement its own initialization workflow.  
 In Sitecore.LiveTesting initialization is performed by means of so-called _initialization handlers_ and available only if the test class is derived from Sitecore.LiveTesting.Initialization.LiveTestWithInitialization. _Initialization handler_ is a type an instance of which will be created before certain action and will be disposed on action completion if _initialization handler_ implements System.IDisposable.  
 Let's now consider different scenarios of how _initialization handlers_ can be used.
 
-## Test Initialization
+## Test Initialization  
 The most obvious scenario to apply _initialization handlers_ is test initialization and cleanup. Imagine that we have a web application and some part of its logic depends on the presence of environment variable and we would like to test what will happen if variable is available and what will be if not. Here is a short example of tests for these two scenarios:  
 
     using Sitecore.LiveTesting.Initialization;
@@ -117,8 +117,61 @@ Even though there is not much practical sense in it, here is a small example of 
       {
         public void SetInitializationContext(object context)
         {
-          ((SampleTestWithInitialization)((TestInitializationContext)context).Instance).Field = string.Concat(((TestInitializationContext)context).Arguments);
+          ((SampleTestWithInitialization)((TestInitializationContext)context).Instance).Field = 
+            string.Concat(((TestInitializationContext)context).Arguments);
         }
       }
     }  
 
+## Request Initialization  
+_Initialization handlers_ can also be used to perform basic initialization for request environment. Consider a situation when we would like to test our custom http handler, but have not registered it yet and for this reason want to bypass the process of http handler search. Here is how it can be done with an empty web application having no pages at all:
+
+    using Sitecore.LiveTesting.Initialization;
+    using NUnit.Framework;
+
+    [TestFixture]
+    public class SampleTestWithInitialization : LiveTestWithInitialization
+    {
+      [Test]
+      public void TestMethod()
+      {
+        Sitecore.LiveTesting.Request.Request request = new Sitecore.LiveTesting.Request.Request 
+          { 
+            Path = "non-existent-url",
+            InitializationHandlers = 
+              { 
+                new InitializationHandler(typeof(SampleRequestInitializationHandler))
+              } 
+          };
+      Sitecore.LiveTesting.Request.RequestManager requestManager = 
+        new Sitecore.LiveTesting.Request.RequestManager();
+
+      Sitecore.LiveTesting.Request.Response response = requestManager.ExecuteRequest(request);
+
+      Assert.AreEqual(200, response.StatusCode);
+      Assert.AreEqual("Response", response.Content);
+    }
+
+    private class SampleHttpHandler : System.Web.IHttpHandler
+    {
+      public bool IsReusable 
+      {
+        get { return false; }
+      }
+
+      public void ProcessRequest(System.Web.HttpContext context)
+      {
+        context.Response.Write("Response");
+      }
+    }
+
+    private class SampleRequestInitializationHandler : IInitializationContextAware
+    {
+      public void SetInitializationContext(object context)
+      {
+        ((RequestInitializationContext)context).HttpContext.RemapHandler(new SampleHttpHandler());
+      }
+    }
+  }  
+
+Another good example of request _initialization handler_ use may be emulation of authentication process. You can find ready to use solution for authentication of Sitecore users in Sitecore.LiveTesting.Extensions.Request.AuthenticatedRequest class. This type also shows how request _initialization handlers_ can be parametrized and combined together.
