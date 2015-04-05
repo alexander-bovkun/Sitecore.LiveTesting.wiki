@@ -59,3 +59,6 @@ Consider an empty Web Application with no available pages and let's imagine that
         Assert.True(response.Content.Contains("<title>The resource cannot be found.</title>"));
       }
     }
+
+# Other Scenarios
+You can find documentation for more advanced scenarios in sections below.
