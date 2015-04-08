@@ -135,7 +135,7 @@ _Initialization handlers_ can also be used to perform basic initialization for r
       [Test]
       public void TestMethod()
       {
-        Sitecore.LiveTesting.Request.Request request = new Sitecore.LiveTesting.Request.Request 
+        Sitecore.LiveTesting.Requests.Request request = new Sitecore.LiveTesting.Requests.Request 
           { 
             Path = "non-existent-url",
             InitializationHandlers = 
@@ -143,10 +143,10 @@ _Initialization handlers_ can also be used to perform basic initialization for r
                 new InitializationHandler(typeof(SampleRequestInitializationHandler))
               } 
           };
-      Sitecore.LiveTesting.Request.RequestManager requestManager = 
-        new Sitecore.LiveTesting.Request.RequestManager();
+      Sitecore.LiveTesting.Requests.RequestManager requestManager = 
+        new Sitecore.LiveTesting.Requests.RequestManager();
 
-      Sitecore.LiveTesting.Request.Response response = requestManager.ExecuteRequest(request);
+      Sitecore.LiveTesting.Requests.Response response = requestManager.ExecuteRequest(request);
 
       Assert.AreEqual(200, response.StatusCode);
       Assert.AreEqual("Response", response.Content);
