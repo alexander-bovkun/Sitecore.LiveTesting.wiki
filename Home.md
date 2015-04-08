@@ -50,10 +50,10 @@ Consider an empty Web Application with no available pages and let's imagine that
       [Test]
       public void ShouldGet404()
       {
-        Sitecore.LiveTesting.Request.RequestManager manager = new Sitecore.LiveTesting.Request.RequestManager();
-        Sitecore.LiveTesting.Request.Request request = new Sitecore.LiveTesting.Request.Request { Path = "\\page.aspx" };
+        Sitecore.LiveTesting.Requests.RequestManager manager = new Sitecore.LiveTesting.Requests.RequestManager();
+        Sitecore.LiveTesting.Requests.Request request = new Sitecore.LiveTesting.Requests.Request { Path = "\\page.aspx" };
 
-        Sitecore.LiveTesting.Request.Response response = manager.ExecuteRequest(request);
+        Sitecore.LiveTesting.Requests.Response response = manager.ExecuteRequest(request);
 
         Assert.AreEqual(404, response.StatusCode);
         Assert.True(response.Content.Contains("<title>The resource cannot be found.</title>"));
