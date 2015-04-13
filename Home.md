@@ -1,4 +1,4 @@
-# Problem Overview
+# Overview
 Sitecore.LiveTesting framework serves for the purpose of test execution in real ASP .NET environment. Here is a simple NUnit test that demostrates one of the problems that usually arise when executing tests that rely on ASP .NET and Sitecore functionality (for certainty, lets assume that the test assembly is located beneath \bin catalog of ASP .NET Web Application):  
     
     using NUnit.Framework;
