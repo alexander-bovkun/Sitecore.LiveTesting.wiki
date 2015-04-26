@@ -175,4 +175,11 @@ _Initialization handlers_ can also be used to perform basic initialization for r
     }  
 
 Another good example of request _initialization handler_ use may be emulation of authentication process. You can find ready to use solution for authentication of Sitecore users in Sitecore.LiveTesting.Extensions.Request.AuthenticatedRequest class. This type also shows how request _initialization handlers_ can be parametrized and combined together.  
-There is one more point worth to note - all request-related event handlers described in Global.asax file are executed after corresponding request _initialization handler_ beging created, but before it will be disposed.
+There is one more point worth to note - all request-related event handlers described in Global.asax file are executed after corresponding request _initialization handler_ beging created, but before it will be disposed.  
+
+## Test Application Initialization  
+Apart from test method and request initialization it is possible to perform test application-wise initialization. This means that _initialization handler_ is created just after test application has started and will be disposed just before it ends. In order to specify such _initialization handlers_, one should apply Sitecore.LiveTesting.Initialization.InitializationHandlerAttribute to the test assembly. Here is an example:  
+
+    [assembly: InitializationHandler(typeof(SampleTestApplicationInitializationHandler)]  
+
+In relation to the application-related events defined in Global.asax file it can be said that application-level _initialization handler_ will be created before Application_Init and Application_Start events (since these events are likely to be triggered by the first request issued by Sitecore.LiveTesting.Requests.RequestManager), but will also be disposed before Application_End and Application_Disposed events. One should also note, that all infrastructure around Global.asax is tied to request processing, and therefore it will not be invoked automatically before your tests run, unless you explicitly execute a request in one of the _initialization handlers_ which creation precedes test execution.
