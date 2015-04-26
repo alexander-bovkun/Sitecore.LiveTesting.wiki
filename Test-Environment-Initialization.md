@@ -143,35 +143,35 @@ _Initialization handlers_ can also be used to perform basic initialization for r
                 new InitializationHandler(typeof(SampleRequestInitializationHandler))
               } 
           };
-      Sitecore.LiveTesting.Requests.RequestManager requestManager = 
-        new Sitecore.LiveTesting.Requests.RequestManager();
+        Sitecore.LiveTesting.Requests.RequestManager requestManager = 
+          new Sitecore.LiveTesting.Requests.RequestManager();
 
-      Sitecore.LiveTesting.Requests.Response response = requestManager.ExecuteRequest(request);
+        Sitecore.LiveTesting.Requests.Response response = requestManager.ExecuteRequest(request);
 
-      Assert.AreEqual(200, response.StatusCode);
-      Assert.AreEqual("Response", response.Content);
-    }
-
-    private class SampleHttpHandler : System.Web.IHttpHandler
-    {
-      public bool IsReusable 
-      {
-        get { return false; }
+        Assert.AreEqual(200, response.StatusCode);
+        Assert.AreEqual("Response", response.Content);
       }
 
-      public void ProcessRequest(System.Web.HttpContext context)
+      private class SampleHttpHandler : System.Web.IHttpHandler
       {
-        context.Response.Write("Response");
-      }
-    }
+        public bool IsReusable 
+        {
+          get { return false; }
+        }
 
-    private class SampleRequestInitializationHandler : IInitializationContextAware
-    {
-      public void SetInitializationContext(object context)
-      {
-        ((RequestInitializationContext)context).HttpContext.RemapHandler(new SampleHttpHandler());
+        public void ProcessRequest(System.Web.HttpContext context)
+        {
+          context.Response.Write("Response");
+        }
       }
-    }
-  }  
+
+      private class SampleRequestInitializationHandler : IInitializationContextAware
+      {
+        public void SetInitializationContext(object context)
+        {
+          ((RequestInitializationContext)context).HttpContext.RemapHandler(new SampleHttpHandler());
+        }
+      }
+    }  
 
 Another good example of request _initialization handler_ use may be emulation of authentication process. You can find ready to use solution for authentication of Sitecore users in Sitecore.LiveTesting.Extensions.Request.AuthenticatedRequest class. This type also shows how request _initialization handlers_ can be parametrized and combined together.
