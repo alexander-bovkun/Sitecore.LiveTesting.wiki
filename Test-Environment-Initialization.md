@@ -174,4 +174,5 @@ _Initialization handlers_ can also be used to perform basic initialization for r
       }
     }  
 
-Another good example of request _initialization handler_ use may be emulation of authentication process. You can find ready to use solution for authentication of Sitecore users in Sitecore.LiveTesting.Extensions.Request.AuthenticatedRequest class. This type also shows how request _initialization handlers_ can be parametrized and combined together.
+Another good example of request _initialization handler_ use may be emulation of authentication process. You can find ready to use solution for authentication of Sitecore users in Sitecore.LiveTesting.Extensions.Request.AuthenticatedRequest class. This type also shows how request _initialization handlers_ can be parametrized and combined together.  
+There is one more point worth to note - all request-related event handlers described in Global.asax file are executed after corresponding request _initialization handler_ beging created, but before it will be disposed.
